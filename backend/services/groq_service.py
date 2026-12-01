@@ -9,7 +9,9 @@ load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 llm = ChatGroq(
     model="openai/gpt-oss-120b",
     api_key=os.getenv("GROQ_API_KEY"),
-    temperature=0
+    temperature=0,
+    timeout=60,
+    max_retries=0
 )
 
 def analyze_incident(logs):
