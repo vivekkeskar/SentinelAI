@@ -4,7 +4,6 @@ from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from backend.agents.investigation_graph import investigation_graph
 
 from backend.database.incident_repository import (
     save_incident,
@@ -64,6 +63,8 @@ def analyze(
     request: IncidentRequest,
     current_user=Depends(get_current_user)
 ):
+    from backend.agents.investigation_graph import investigation_graph
+
     result = investigation_graph.invoke({
         "logs": request.logs
     })

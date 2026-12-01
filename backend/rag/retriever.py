@@ -1,18 +1,24 @@
 from pathlib import Path
 
-from langchain_chroma import Chroma
-from backend.rag.embeddings import LightweightEmbeddings
+from functools import lru_cache
+from threading import Lock
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 CHROMA_PATH = BASE_DIR / "data" / "chroma_db_onnx"
 
-embeddings = LightweightEmbeddings()
+_init_lock = Lock()
 
-vectorstore = Chroma(
-    collection_name="sentinelai_docs",
-    embedding_function=embeddings,
-    persist_directory=str(CHROMA_PATH)
-)
+
+@lru_cache(maxsize=1)
+def get_vectorstore():
+    from langchain_chroma import Chroma
+    from backend.rag.embeddings import LightweightEmbeddings
+
+    return Chroma(
+        collection_name="sentinelai_docs",
+        embedding_function=LightweightEmbeddings(),
+        persist_directory=str(CHROMA_PATH)
+    )
 
 
 def retrieve_documents(query, k=5, threshold=0.55):
@@ -20,6 +26,9 @@ def retrieve_documents(query, k=5, threshold=0.55):
     Retrieve relevant documents using distance-based filtering.
     Lower distance means better semantic similarity.
     """
+
+    with _init_lock:
+        vectorstore = get_vectorstore()
 
     results = vectorstore.similarity_search_with_score(
         query,
