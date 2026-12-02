@@ -65,9 +65,31 @@ def analyze(
 ):
     from backend.agents.investigation_graph import investigation_graph
 
-    result = investigation_graph.invoke({
-        "logs": request.logs
-    })
+    from groq import RateLimitError, APITimeoutError, APIConnectionError
+
+    try:
+        result = investigation_graph.invoke({
+            "logs": request.logs
+        })
+
+    except RateLimitError:
+        raise HTTPException(
+            status_code=429,
+            detail="AI rate limit reached. Please try again shortly.",
+            headers={"Retry-After": "60"}
+        )
+
+    except APITimeoutError:
+        raise HTTPException(
+            status_code=504,
+            detail="AI provider request timed out."
+        )
+
+    except APIConnectionError:
+        raise HTTPException(
+            status_code=503,
+            detail="AI provider temporarily unavailable."
+        )
 
     incident_id = save_incident(
         logs=request.logs,
