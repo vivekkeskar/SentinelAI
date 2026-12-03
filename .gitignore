@@ -36,3 +36,8 @@ data/incidents/
 .idea/
 
 /data/chroma_db_onnx/
+
+# Streamlit
+.streamlit/secrets.toml
+*.bak
+__pycache__/
