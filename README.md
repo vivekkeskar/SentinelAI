@@ -4,7 +4,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi)
-![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit)
 ![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql)
 ![LangGraph](https://img.shields.io/badge/LangGraph-MultiAgent-blue?style=for-the-badge)
 ![Groq](https://img.shields.io/badge/Groq-LLM-orange?style=for-the-badge)
@@ -19,7 +19,7 @@
 
 | Resource | Link |
 |---|---|
-| Live Application | [Open SentinelAI](https://sentinel-ai-nine-drab.vercel.app) |
+| Live Application | [Open SentinelAI](https://sentinelai-zgnfuri7tlb22efhefbirt.streamlit.app) |
 | Backend API | [FastAPI Backend](https://sentinelai-dfg0.onrender.com) |
 | API Documentation | [Swagger UI](https://sentinelai-dfg0.onrender.com/docs) |
 | Backend Health | [Health Check](https://sentinelai-dfg0.onrender.com/health) |
@@ -67,11 +67,14 @@ The objective is to assist developers in investigating incidents more efficientl
 - Smart knowledge base relevance filtering
 - JWT-based authentication
 - User registration and login
+- Persistent browser sessions
+- Current page restoration after reload
 - User-specific incident history
 - MySQL database persistence
 - Knowledge base reference tracking
-- Downloadable PDF investigation reports
-- Responsive React dashboard
+- Downloadable ReportLab PDF investigation reports
+- Executive overview with log severity counts
+- Interactive Streamlit dashboard
 - REST API integration
 - Interactive Swagger API documentation
 - Automated functional and basic security testing
@@ -83,7 +86,7 @@ The objective is to assist developers in investigating incidents more efficientl
 
 ```mermaid
 flowchart TD
-    A[User] --> B[React Frontend]
+    A[User] --> B[Streamlit Frontend]
     B --> C[FastAPI Backend]
     C --> D[JWT Authentication]
     D --> E[LangGraph Workflow]
@@ -114,7 +117,7 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    A[User Browser] --> B[React Frontend - Vercel]
+    A[User Browser] --> B[Streamlit Frontend - Community Cloud]
     B --> C[FastAPI Backend - Render]
     C --> D[(MySQL - Railway)]
     C --> E[Groq LLM API]
@@ -127,7 +130,7 @@ flowchart LR
 
 | Component | Platform |
 |---|---|
-| Frontend | Vercel |
+| Frontend | Streamlit Community Cloud |
 | Backend | Render |
 | Relational Database | Railway MySQL |
 | LLM Inference | Groq Cloud |
@@ -201,7 +204,7 @@ flowchart TD
 
 | Category | Technology |
 |---|---|
-| Frontend | React.js, Vite |
+| Frontend | Streamlit, Plotly, Pandas, CSS |
 | Backend | Python, FastAPI |
 | AI Orchestration | LangGraph |
 | LLM Integration | LangChain, Groq |
@@ -210,12 +213,12 @@ flowchart TD
 | Embedding Runtime | ONNX Runtime |
 | Vector Database | ChromaDB |
 | Relational Database | MySQL |
-| Authentication | JWT |
-| PDF Generation | jsPDF |
+| Authentication | JWT with session persistence |
+| PDF Generation | ReportLab |
 | API Documentation | Swagger UI |
 | Development Environment | VS Code |
 | Version Control | Git, GitHub |
-| Frontend Hosting | Vercel |
+| Frontend Hosting | Streamlit Community Cloud |
 | Backend Hosting | Render |
 | Cloud Database | Railway |
 
@@ -325,7 +328,16 @@ SentinelAI/
 │   │
 │   └── main.py
 │
-├── frontend/
+├── streamlit_frontend/
+│   ├── app.py
+│   ├── style.css
+│   ├── pdf_report.py
+│   └── requirements.txt
+│
+├── .streamlit/
+│   └── config.toml
+│
+├── frontend/ (Legacy React frontend)
 │   ├── src/
 │   │   ├── utils/
 │   │   │   └── downloadReport.js
@@ -455,38 +467,41 @@ http://127.0.0.1:8000/docs
 Open a separate terminal.
 
 ```bash
-cd frontend
-npm install
-npm run dev
+source venv/bin/activate
+pip install -r streamlit_frontend/requirements.txt
+streamlit run streamlit_frontend/app.py
 ```
 
 Frontend URL:
 
 ```text
-http://localhost:5173
+http://localhost:8501
 ```
 
 ---
 
 ## 🌍 Deployment Configuration
 
-### Vercel Frontend
+### Streamlit Community Cloud Frontend
 
-Configure the frontend API URL using the following environment variable:
+| Setting | Value |
+|---|---|
+| Repository | vivekkeskar/SentinelAI |
+| Branch | main |
+| Main file | streamlit_frontend/app.py |
+| Dependencies | streamlit_frontend/requirements.txt |
 
-```env
-VITE_API_URL=https://sentinelai-dfg0.onrender.com
+The frontend communicates with FastAPI using server-side REST API requests.
+
+```python
+API_URL = "https://sentinelai-dfg0.onrender.com"
 ```
 
 ### Render Backend
 
 Configure the backend with the required Groq, MySQL, JWT, and CORS environment variables.
 
-The allowed frontend origin is:
-
-```env
-ALLOWED_ORIGINS=https://sentinel-ai-nine-drab.vercel.app
-```
+Configure CORS origins for browser-based API clients. Streamlit uses server-side REST API requests.
 
 Backend startup command:
 
@@ -658,7 +673,7 @@ These checks do not represent a comprehensive production security audit.
 | Payment Gateway RAG Retrieval | PASS |
 | API Gateway RAG Retrieval | PASS |
 | Unrelated Log Filtering | PASS |
-| Frontend Production Build | PASS |
+| Legacy React Frontend Build | PASS |
 
 ### Basic Security Testing
 
@@ -689,13 +704,30 @@ The security table lists representative checks from the 14 executed security che
 
 ---
 
+## Streamlit Frontend Verification
+
+| Manual Test | Result |
+|---|---|
+| Login | PASS |
+| Local Reload Persistence | PASS |
+| Local Page Restoration | PASS |
+| Local Logout | PASS |
+| PDF Report Generation | PASS |
+| Error and Warning Counts | PASS |
+
+Cloud session persistence verification remains pending.
+
+The earlier 22 automated checks are historical development results.
+
+---
+
 ## ☁️ Live Deployment Verification
 
 The deployed application was tested separately from the earlier local automated checks.
 
 | Component | Status |
 |---|---|
-| Vercel Frontend | PASS |
+| Streamlit Frontend | PASS |
 | Render Backend | PASS |
 | Railway MySQL Connectivity | PASS |
 | User Authentication | PASS |
@@ -760,7 +792,7 @@ The SentinelAI application includes the following interfaces:
 
 Explore the live application:
 
-[https://sentinel-ai-nine-drab.vercel.app](https://sentinel-ai-nine-drab.vercel.app)
+[https://sentinelai-zgnfuri7tlb22efhefbirt.streamlit.app](https://sentinelai-zgnfuri7tlb22efhefbirt.streamlit.app)
 
 Application screenshots can be added to the repository after removing personal information and sensitive credentials.
 
@@ -810,6 +842,8 @@ The system is designed to assist technical decision-making rather than automatic
 - Free-tier hosting may introduce cold starts and resource limitations.
 - Cloud database trial limits may affect long-term availability.
 - Production security hardening and comprehensive load testing remain future work.
+- Session cookies are JavaScript-readable, not HttpOnly.
+- JWT access tokens expire after 60 minutes.
 
 ---
 
@@ -846,7 +880,7 @@ This project demonstrates practical experience in:
 - Lightweight ONNX embeddings
 - REST API development
 - Full-stack web development
-- React frontend development
+- Streamlit frontend development
 - MySQL database integration
 - Authentication and authorization
 - Automated functional testing
@@ -875,7 +909,7 @@ This project demonstrates practical experience in:
 - [x] Automated Functional Testing
 - [x] Basic Security Testing
 - [x] GitHub Repository
-- [x] Vercel Frontend Deployment
+- [x] Streamlit Community Cloud Deployment
 - [x] Render Backend Deployment
 - [x] Railway Database Deployment
 - [x] Live Cloud RAG Verification
@@ -912,15 +946,17 @@ GitHub: [vivekkeskar](https://github.com/vivekkeskar)
 
 - Python
 - FastAPI
-- React
-- Vite
+- Streamlit
+- Plotly
+- Pandas
+- ReportLab
 - LangChain
 - LangGraph
 - Groq
 - ONNX Runtime
 - ChromaDB
 - MySQL
-- Vercel
+- Streamlit Community Cloud
 - Render
 - Railway
 
@@ -934,7 +970,7 @@ GitHub: [vivekkeskar](https://github.com/vivekkeskar)
 
 **AI-Powered Production Incident Investigation System**
 
-[Live Demo](https://sentinel-ai-nine-drab.vercel.app) |
+[Live Demo](https://sentinelai-zgnfuri7tlb22efhefbirt.streamlit.app) |
 [API Documentation](https://sentinelai-dfg0.onrender.com/docs) |
 [GitHub](https://github.com/vivekkeskar/SentinelAI)
 
