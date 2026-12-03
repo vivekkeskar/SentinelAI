@@ -9,6 +9,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import requests
 import streamlit as st
+import extra_streamlit_components as stx
 
 from pdf_report import generate_pdf
 
@@ -41,15 +42,71 @@ for key, value in DEFAULTS.items():
         st.session_state[key] = value
 
 
+# ================= SESSION PERSISTENCE =================
+
+COOKIE_NAME = "sentinelai_session"
+
+PAGE_MAP = {
+    "overview": "Overview",
+    "analyzer": "Log Analyzer",
+    "investigations": "Investigations"
+}
+
+cookie_manager = stx.CookieManager(
+    key="sentinelai_cookie_manager"
+)
+
+requested_page = st.query_params.get("page", "overview")
+
+st.session_state.page = PAGE_MAP.get(
+    requested_page, "Overview"
+)
+
+if not st.session_state.get("session_initialized"):
+    st.session_state.session_initialized = True
+
+    saved_token = st.context.cookies.get(COOKIE_NAME)
+
+    if saved_token:
+        st.session_state.token = saved_token
+        st.session_state.user = None
+
+if st.session_state.get("persist_login"):
+    cookie_manager.set(
+        COOKIE_NAME,
+        st.session_state.token,
+        key="sentinelai_save_session",
+        max_age=3600,
+        expires_at=datetime.now(timezone.utc) + timedelta(minutes=60),
+        secure=True,
+        same_site="lax"
+    )
+
+    st.session_state.persist_login = False
+
+
 # ================= API CLIENT =================
 
 def logout():
+    cookie_manager.delete(
+        COOKIE_NAME,
+        key="sentinelai_delete_session"
+    )
+
     st.session_state.clear()
-    st.rerun()
+    st.session_state.update(DEFAULTS)
+    st.session_state.session_initialized = True
+    st.query_params.clear()
+    st.stop()
 
 
 def navigate(page):
     st.session_state.page = page
+
+    for slug, name in PAGE_MAP.items():
+        if name == page:
+            st.query_params["page"] = slug
+            break
 
 
 def api(method, endpoint, payload=None, auth=True):
@@ -284,6 +341,9 @@ def auth_page():
                                 "login_password": ""
                             })
 
+                            st.session_state.persist_login = True
+                            st.query_params["page"] = "overview"
+
                             print("LOGIN SESSION CREATED", flush=True)
 
                         elif response.status_code == 401:
@@ -427,24 +487,6 @@ def sidebar():
                 args=(page,)
             )
 
-        st.divider()
-
-        st.html('<div class="nav-label">SYSTEM</div>')
-
-        if st.button(
-            "Check service health",
-            icon=":material/monitor_heart:",
-            width="stretch"
-        ):
-            response = api("GET", "/health", auth=False)
-
-            if response is not None:
-                if response.status_code == 200:
-                    st.success("Service operational")
-                else:
-                    show_error(response)
-
-        st.divider()
 
         user = st.session_state.user or {}
         name = escape(str(user.get("name", "User")))

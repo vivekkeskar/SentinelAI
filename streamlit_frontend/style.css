@@ -29,11 +29,7 @@ footer,
     display: none !important;
 }
 
-[data-stale="true"] {
-    opacity: 1 !important;
-    filter: none !important;
-    transition: none !important;
-}
+
 
 [data-testid="stSidebar"] {
     background: #0C1320 !important;

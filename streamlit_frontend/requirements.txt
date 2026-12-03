@@ -3,3 +3,4 @@ requests==2.34.2
 reportlab==5.1.2
 pandas>=2.2,<4
 plotly>=6,<7
+extra-streamlit-components==0.1.81
