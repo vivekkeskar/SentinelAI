@@ -52,7 +52,21 @@ PAGE_MAP = {
     "investigations": "Investigations"
 }
 
-cookie_manager = stx.CookieManager(
+class SessionCookieManager(stx.CookieManager):
+    def __init__(self, key="init"):
+        from extra_streamlit_components.CookieManager import _component_func
+
+        self.cookie_manager = _component_func
+        response = self.cookie_manager(
+            method="getAll",
+            key=key,
+            default=None
+        )
+        self.ready = isinstance(response, dict)
+        self.cookies = response if self.ready else {}
+
+
+cookie_manager = SessionCookieManager(
     key="sentinelai_cookie_manager"
 )
 
@@ -74,6 +88,12 @@ if not st.session_state.get("session_initialized"):
         st.session_state.session_initialized = True
 
     elif st.session_state.token:
+        st.session_state.session_initialized = True
+
+    elif not cookie_manager.ready:
+        st.stop()
+
+    else:
         st.session_state.session_initialized = True
 
 if st.session_state.get("persist_login"):
