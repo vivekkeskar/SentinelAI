@@ -27,7 +27,7 @@
 
 Create an account or log in to explore the application and investigate sample production logs.
 
-> Note: The backend is hosted on Render's free tier and may take some time to start after inactivity. Hosting quotas and database trial limits apply.
+> Note: The backend is hosted on Render's free tier and may take some time to start after inactivity. Free-tier hosting quotas and database resource limits apply.
 
 ---
 
@@ -119,7 +119,7 @@ flowchart TD
 flowchart LR
     A[User Browser] --> B[Streamlit Frontend - Community Cloud]
     B --> C[FastAPI Backend - Render]
-    C --> D[(MySQL - Railway)]
+    C --> D[(MySQL - Enzonic)]
     C --> E[Groq LLM API]
     C --> F[(ChromaDB)]
     G[Technical Knowledge Base] --> H[ONNX Embeddings]
@@ -132,7 +132,7 @@ flowchart LR
 |---|---|
 | Frontend | Streamlit Community Cloud |
 | Backend | Render |
-| Relational Database | Railway MySQL |
+| Relational Database | Enzonic MySQL |
 | LLM Inference | Groq Cloud |
 | Vector Database | ChromaDB |
 | Source Code | GitHub |
@@ -220,7 +220,7 @@ flowchart TD
 | Version Control | Git, GitHub |
 | Frontend Hosting | Streamlit Community Cloud |
 | Backend Hosting | Render |
-| Cloud Database | Railway |
+| Cloud Database | Enzonic |
 
 ---
 
@@ -511,9 +511,9 @@ python -m backend.rag.ingest && python -m uvicorn backend.main:app --host 0.0.0.
 
 This command initializes the RAG knowledge base before starting the backend server.
 
-### Railway Database
+### Enzonic Database
 
-Railway hosts the MySQL database used for:
+Enzonic hosts the MySQL database used for:
 
 - User account information
 - Authentication-related data
@@ -729,7 +729,7 @@ The deployed application was tested separately from the earlier local automated 
 |---|---|
 | Streamlit Frontend | PASS |
 | Render Backend | PASS |
-| Railway MySQL Connectivity | PASS |
+| Enzonic MySQL Connectivity | PASS |
 | User Authentication | PASS |
 | AI Log Analysis | PASS |
 | LangGraph Agent Workflow | PASS |
@@ -911,7 +911,7 @@ This project demonstrates practical experience in:
 - [x] GitHub Repository
 - [x] Streamlit Community Cloud Deployment
 - [x] Render Backend Deployment
-- [x] Railway Database Deployment
+- [x] Enzonic Database Deployment
 - [x] Live Cloud RAG Verification
 - [x] Cloud Deployment
 - [ ] Production Security Hardening
@@ -958,7 +958,7 @@ GitHub: [vivekkeskar](https://github.com/vivekkeskar)
 - MySQL
 - Streamlit Community Cloud
 - Render
-- Railway
+- Enzonic
 
 ---
 
