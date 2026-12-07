@@ -65,6 +65,17 @@ st.session_state.page = PAGE_MAP.get(
 if not st.session_state.get("session_initialized"):
     saved_token = st.context.cookies.get(COOKIE_NAME)
 
+    print(
+        "AUTH DEBUG: Context cookie present:",
+        bool(saved_token),
+        flush=True
+    )
+    print(
+        "AUTH DEBUG: Component cookie present:",
+        bool(cookie_manager.get(COOKIE_NAME)),
+        flush=True
+    )
+
     if not saved_token:
         browser_cookies = cookie_manager.get_all(
             key="sentinelai_restore_cookies"

@@ -490,3 +490,15 @@ button[kind="primaryFormSubmit"]:hover {
         animation: none !important;
     }
 }
+
+
+/* Hide Streamlit platform controls */
+[data-testid="stToolbar"],
+[data-testid="stDecoration"],
+[data-testid="stStatusWidget"],
+[data-testid="stAppDeployButton"],
+#MainMenu,
+footer {
+    display: none !important;
+    visibility: hidden !important;
+}
