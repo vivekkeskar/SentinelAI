@@ -63,13 +63,19 @@ st.session_state.page = PAGE_MAP.get(
 )
 
 if not st.session_state.get("session_initialized"):
-    st.session_state.session_initialized = True
-
     saved_token = st.context.cookies.get(COOKIE_NAME)
 
-    if saved_token:
+    if not saved_token:
+        import time
+
+        time.sleep(0.5)
+        saved_token = cookie_manager.get(COOKIE_NAME)
+
+    if saved_token and isinstance(saved_token, str):
         st.session_state.token = saved_token
         st.session_state.user = None
+
+    st.session_state.session_initialized = True
 
 if st.session_state.get("persist_login"):
     cookie_manager.set(
