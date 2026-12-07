@@ -66,16 +66,32 @@ if not st.session_state.get("session_initialized"):
     saved_token = st.context.cookies.get(COOKIE_NAME)
 
     if not saved_token:
-        import time
+        browser_cookies = cookie_manager.get_all(
+            key="sentinelai_restore_cookies"
+        )
 
-        time.sleep(0.5)
-        saved_token = cookie_manager.get(COOKIE_NAME)
+        if isinstance(browser_cookies, dict):
+            saved_token = browser_cookies.get(COOKIE_NAME)
 
     if saved_token and isinstance(saved_token, str):
         st.session_state.token = saved_token
         st.session_state.user = None
+        st.session_state.session_initialized = True
+        st.session_state.pop("restore_attempts", None)
 
-    st.session_state.session_initialized = True
+    else:
+        attempts = st.session_state.get("restore_attempts", 0)
+
+        if attempts < 4:
+            import time
+
+            st.session_state.restore_attempts = attempts + 1
+            st.caption("Restoring your workspace...")
+            time.sleep(0.5)
+            st.rerun()
+
+        st.session_state.session_initialized = True
+        st.session_state.pop("restore_attempts", None)
 
 if st.session_state.get("persist_login"):
     cookie_manager.set(
