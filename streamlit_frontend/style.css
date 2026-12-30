@@ -502,3 +502,138 @@ footer {
     display: none !important;
     visibility: hidden !important;
 }
+
+/* Collapse 0px utility iframes (cookie bridge) without injecting inline styles */
+.element-container:has(iframe[height="0"]) {
+    display: none !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* Localized loading indicators & skeleton loaders (matched to existing palette) */
+@keyframes sentinel-shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+@keyframes sentinel-spin {
+    to { transform: rotate(360deg); }
+}
+
+.inline-loader {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    margin-top: 8px;
+    border: 1px solid #263B57;
+    border-radius: 9px;
+    background: #0C1422;
+    color: #CBD5E1;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.inline-loader-spinner {
+    width: 15px;
+    height: 15px;
+    border: 2px solid #253247;
+    border-top-color: #60A5FA;
+    border-radius: 50%;
+    flex-shrink: 0;
+    animation: sentinel-spin 0.75s linear infinite;
+}
+
+.inline-loader small {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 2px;
+}
+
+.skeleton-block {
+    border-radius: 8px;
+    background: linear-gradient(
+        90deg,
+        #131D2E 25%,
+        #1C2A42 50%,
+        #131D2E 75%
+    );
+    background-size: 200% 100%;
+    animation: sentinel-shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-card {
+    min-height: 150px;
+    padding: 19px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: linear-gradient(145deg,#142032,#101827);
+}
+
+.skeleton-line-sm {
+    height: 12px;
+    width: 55%;
+    margin-bottom: 18px;
+}
+
+.skeleton-line-lg {
+    height: 34px;
+    width: 42%;
+    margin-bottom: 14px;
+}
+
+.skeleton-line-xs {
+    height: 10px;
+    width: 68%;
+}
+
+.skeleton-chart {
+    height: 280px;
+    width: 100%;
+    border-radius: 10px;
+}
+
+.skeleton-row {
+    height: 44px;
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+.skeleton-row:last-child {
+    margin-bottom: 0;
+}
+
+.skeleton-report {
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: #101827;
+}
+
+.skeleton-profile {
+    height: 52px;
+    width: 100%;
+    border-radius: 10px;
+    margin: 10px 0;
+}
+
+.session-check {
+    max-width: 360px;
+    margin: 16vh auto 0;
+    text-align: center;
+    padding: 28px 24px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: #101827;
+}
+
+.session-check .auth-logo {
+    margin-bottom: 14px;
+}
+
+.session-check .inline-loader {
+    justify-content: center;
+    margin-top: 14px;
+}

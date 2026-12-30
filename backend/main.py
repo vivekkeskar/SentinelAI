@@ -2,6 +2,7 @@ import os
 
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel, Field
 
 
@@ -22,6 +23,8 @@ app = FastAPI(
     description="AI-Powered Production Incident Investigation System",
     version="1.0.0"
 )
+
+app.add_middleware(GZipMiddleware, minimum_size=1024)
 
 app.add_middleware(
     CORSMiddleware,
@@ -63,6 +66,12 @@ def analyze(
     request: IncidentRequest,
     current_user=Depends(get_current_user)
 ):
+    if not request.logs.strip():
+        raise HTTPException(
+            status_code=422,
+            detail="Production logs cannot be empty."
+        )
+
     from backend.agents.investigation_graph import investigation_graph
 
     from groq import RateLimitError, APITimeoutError, APIConnectionError

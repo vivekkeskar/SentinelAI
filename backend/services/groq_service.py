@@ -27,7 +27,7 @@ MAX_RETRY_WAIT = 75
 
 
 def get_retry_delay(exc):
-    headers = getattr(exc.response, "headers", {})
+    headers = getattr(exc.response, "headers", None) or {}
     retry_after = headers.get("retry-after")
 
     try:

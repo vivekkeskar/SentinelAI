@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException, Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel, EmailStr, Field
 
-from backend.database.db import get_db_connection
+from backend.database.db import get_db_connection, is_transient_db_error, safe_close
 from backend.auth.security import (
     hash_password,
     verify_password,
@@ -55,18 +55,26 @@ def get_current_user(
             detail="Invalid or expired token"
         )
 
-    connection = get_db_connection()
-    cursor = connection.cursor(dictionary=True)
+    user = None
+    for attempt in range(2):
+        connection = None
+        cursor = None
 
-    try:
-        cursor.execute(
-            "SELECT id, name, email FROM users WHERE id = %s",
-            (user_id,)
-        )
-        user = cursor.fetchone()
-    finally:
-        cursor.close()
-        connection.close()
+        try:
+            connection = get_db_connection(use_pool=(attempt == 0))
+            cursor = connection.cursor(dictionary=True)
+            cursor.execute(
+                "SELECT id, name, email FROM users WHERE id = %s",
+                (user_id,)
+            )
+            user = cursor.fetchone()
+            break
+        except Exception as error:
+            if attempt == 0 and is_transient_db_error(error):
+                continue
+            raise
+        finally:
+            safe_close(cursor, connection)
 
     if user is None:
         raise HTTPException(
@@ -88,10 +96,12 @@ def register(request: RegisterRequest):
             detail="Name must contain at least 2 characters"
         )
 
-    connection = get_db_connection()
-    cursor = connection.cursor(dictionary=True)
+    connection = None
+    cursor = None
 
     try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
         cursor.execute(
             "SELECT id FROM users WHERE email = %s",
             (email,)
@@ -125,7 +135,11 @@ def register(request: RegisterRequest):
         raise
 
     except Exception as error:
-        connection.rollback()
+        if connection is not None:
+            try:
+                connection.rollback()
+            except Exception:
+                pass
 
         if getattr(error, "errno", None) == 1062:
             raise HTTPException(
@@ -136,32 +150,38 @@ def register(request: RegisterRequest):
         raise
 
     finally:
-        cursor.close()
-        connection.close()
+        safe_close(cursor, connection)
 
 
 @router.post("/login")
 def login(request: LoginRequest):
     email = str(request.email).lower()
 
-    connection = get_db_connection()
-    cursor = connection.cursor(dictionary=True)
+    user = None
+    for attempt in range(2):
+        connection = None
+        cursor = None
 
-    try:
-        cursor.execute(
-            """
-            SELECT id, name, email, password_hash
-            FROM users
-            WHERE email = %s
-            """,
-            (email,)
-        )
+        try:
+            connection = get_db_connection(use_pool=(attempt == 0))
+            cursor = connection.cursor(dictionary=True)
+            cursor.execute(
+                """
+                SELECT id, name, email, password_hash
+                FROM users
+                WHERE email = %s
+                """,
+                (email,)
+            )
 
-        user = cursor.fetchone()
-
-    finally:
-        cursor.close()
-        connection.close()
+            user = cursor.fetchone()
+            break
+        except Exception as error:
+            if attempt == 0 and is_transient_db_error(error):
+                continue
+            raise
+        finally:
+            safe_close(cursor, connection)
 
     if user is None or not verify_password(
         request.password,

@@ -27,6 +27,15 @@ MUTED = colors.HexColor("#64748B")
 BORDER = colors.HexColor("#DCE4EF")
 LIGHT = colors.HexColor("#F1F5F9")
 
+_BR_RE = re.compile(r"<br\s*/?>", re.IGNORECASE)
+_INLINE_MD_RE = re.compile(r"(`[^`\n]+`|\*\*[^*\n]+\*\*|\*[^*\n]+\*)")
+_SEP_RE = re.compile(r":?-{2,}:?")
+_HEADING_RE = re.compile(r"^#{1,6}\s+")
+_HR_RE = re.compile(r"[-*_]{3,}")
+_BULLET_RE = re.compile(r"^[-*+]\s+")
+_ERROR_RE = re.compile(r"\b(ERROR|FATAL|CRITICAL)\b", re.IGNORECASE)
+_WARN_RE = re.compile(r"\b(WARN|WARNING)\b", re.IGNORECASE)
+
 STYLES = {
     "title": ParagraphStyle(
         "ReportTitle",
@@ -141,12 +150,7 @@ def normalize(value):
     for old, replacement in replacements.items():
         text = text.replace(old, replacement)
 
-    text = re.sub(
-        r"<br\s*/?>",
-        "\n",
-        text,
-        flags=re.IGNORECASE
-    )
+    text = _BR_RE.sub("\n", text)
 
     text = "".join(
         char for char in text
@@ -161,9 +165,7 @@ def normalize(value):
 def inline_markup(value):
     text = normalize(value)
 
-    pattern = r"(`[^`\n]+`|\*\*[^*\n]+\*\*|\*[^*\n]+\*)"
-
-    parts = re.split(pattern, text)
+    parts = _INLINE_MD_RE.split(text)
     result = []
 
     for part in parts:
@@ -284,7 +286,7 @@ def table_cells(line):
 
 def is_separator(cells):
     return bool(cells) and all(
-        re.fullmatch(r":?-{2,}:?", cell)
+        _SEP_RE.fullmatch(cell)
         for cell in cells
     )
 
@@ -364,15 +366,15 @@ def render_markdown(story, value, width):
             story.append(Spacer(1, 5))
             continue
 
-        if re.match(r"^#{1,6}\s+", line):
-            heading = re.sub(r"^#{1,6}\s+", "", line)
+        if _HEADING_RE.match(line):
+            heading = _HEADING_RE.sub("", line)
             story.append(paragraph(heading, "heading"))
 
-        elif re.fullmatch(r"[-*_]{3,}", line):
+        elif _HR_RE.fullmatch(line):
             story.append(Spacer(1, 4))
 
-        elif re.match(r"^[-*+]\s+", line):
-            content = re.sub(r"^[-*+]\s+", "", line)
+        elif _BULLET_RE.match(line):
+            content = _BULLET_RE.sub("", line)
             story.append(paragraph("- " + content, "bullet"))
 
         elif line.startswith(">"):
@@ -501,12 +503,12 @@ def generate_formatted_pdf(report):
     ]
 
     errors = sum(
-        bool(re.search(r"\b(ERROR|FATAL|CRITICAL)\b", line, re.I))
+        bool(_ERROR_RE.search(line))
         for line in log_lines
     )
 
     warnings = sum(
-        bool(re.search(r"\b(WARN|WARNING)\b", line, re.I))
+        bool(_WARN_RE.search(line))
         for line in log_lines
     )
 
